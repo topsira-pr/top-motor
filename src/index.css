@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Anuphan", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-warm: #f1ede4;
+  --color-hairline: #e6e2d8;
+  --color-hairline-strong: #d5cfc1;
+  --color-ink: #141518;
+  --color-ink-muted: #5a606b;
+  --color-accent: #d9441e;
+  --color-accent-hover: #be3715;
+  --color-bev: #0f7b55;
+  --color-hev: #1d5fb8;
+  --color-reev: #7c4dff;
+}
+
+@layer base {
+  html {
+    background-color: #f7f5f0;
+    color: #141518;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    text-underline-offset: 3px;
+  }
+
+  body {
+    background-color: #f7f5f0;
+    color: #141518;
+    min-height: 100dvh;
+    caret-color: #d9441e;
+  }
+
+  ::selection {
+    background-color: rgba(217, 68, 30, 0.16);
+    color: #141518;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d9441e;
+    outline-offset: 2px;
+  }
+
+  /* Custom warm editorial scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f7f5f0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #d5cfc1;
+    border-radius: 999px;
+    border: 2px solid #f7f5f0;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b5ae9e;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft editorial shadows (offset + blur, never zero-offset halo) */
+.shadow-card {
+  box-shadow:
+    0 1px 2px rgba(20, 21, 24, 0.04),
+    0 6px 18px -6px rgba(20, 21, 24, 0.06);
+}
+
+.shadow-card-hover {
+  box-shadow:
+    0 4px 10px -2px rgba(20, 21, 24, 0.06),
+    0 16px 32px -12px rgba(20, 21, 24, 0.12);
+}
+
+.shadow-sheet {
+  box-shadow:
+    0 12px 32px -8px rgba(20, 21, 24, 0.14),
+    0 28px 60px -16px rgba(20, 21, 24, 0.18);
+}
+
+.shadow-tray {
+  box-shadow:
+    0 10px 28px -6px rgba(20, 21, 24, 0.22),
+    0 2px 6px rgba(20, 21, 24, 0.1);
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trayEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-enter {
+  animation: modalEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-backdrop-enter {
+  animation: backdropEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tray-enter {
+  animation: trayEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-enter,
+  .animate-backdrop-enter,
+  .animate-tray-enter {
+    animation: none;
+  }
+}
