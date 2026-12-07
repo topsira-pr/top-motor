@@ -1292,4 +1292,65 @@ export const carsBudget: CarModel[] = [
       'ลองพับเบาะขึ้นไปนั่งแถว 3 จริงๆ และเปิดดูพื้นที่วางกระเป๋าด้านหลังตอนกางเบาะครบ 3 แถว พร้อมเทียบกับ Mitsubishi Xpander HEV',
     priceAsOf: '2025–2026 (Suzuki Motor Thailand)',
   },
+  {
+    id: 'nio-firefly',
+    brandId: 'firefly',
+    brandName: 'firefly (NIO)',
+    modelName: 'firefly',
+    fullName: 'firefly (by NIO)',
+    powertrain: 'BEV',
+    powertrainLabel: 'ไฟฟ้า 100% (BEV)',
+    bodyType: 'Hatchback',
+    seats: 5,
+    startingPrice: 799000,
+    maxPrice: 799000,
+    is500kSweetSpot: false,
+    tagline: 'ซิตี้ EV พรีเมียมจากเครือ NIO ดีไซน์ไฟ 3 วงสุดไอคอนิก ขับหลัง Frunk ใหญ่ 92 ลิตร!',
+    image: './images/cars/nio-firefly.jpg',
+    imageSourceUrl:
+      'https://upload.wikimedia.org/wikipedia/commons/b/b2/Nio_Firefly_front_view_%28June_20%2C_2025%29.jpg',
+    specsSummary: {
+      rangeOrEconomy: '400 กม. (NEDC)',
+      batteryOrEngine: 'แบต LFP 42.1 kWh · ขับหลัง (RWD) 143 แรงม้า (200 Nm)',
+      chargeOrTank: 'AC 7 kW · DC Fast Charge สูงสุด 100 kW (10–80% ~30 นาที)',
+      dimensionsMm: '4,003 × 1,781 × 1,557 มม.',
+      warranty: 'ตัวรถ 5 ปี/150,000 กม. · แบต 8 ปี/160,000 กม.',
+    },
+    variants: [
+      {
+        name: 'Standard (รุ่นหลัก CBU)',
+        officialPrice: 799000,
+        rangeKm: 400,
+        rangeStandard: 'NEDC',
+        batteryKwh: 42.1,
+        powerHp: 143,
+        dcFastChargeKw: 100,
+        dcChargeNote: 'รองรับชาร์จเร็ว DC 100 kW (10–80% ~30 นาที) + V2L 3.68 kW',
+        keyDifferences: [
+          'ทำตลาดในไทยรุ่นเดียวจัดเต็มสเปกพรีเมียมครบทุกออปชัน (นำเข้า CBU โดยกลุ่มธนบุรี)',
+          'ขับเคลื่อนล้อหลัง (RWD) 143 แรงม้า 0–100 ใน 8.1 วินาที + ช่วงล่างอิสระ',
+          'ช่องเก็บของด้านหน้า (Frunk) ใหญ่ที่สุดในคลาสถึง 92 ลิตร + ท้ายรถ 404–1,253 ลิตร',
+          'รองรับโครงสร้างสลับแบตเตอรี่ (Battery Swap) ตามมาตรฐาน NIO และแถม Wall Charger + ประกันชั้น 1',
+        ],
+      },
+    ],
+    variantDiffSummary:
+      'ทำตลาดในไทยเพียง 1 รุ่นย่อยหลัก (799,000 บาท) แบบจัดเต็มออปชันพรีเมียมครบตั้งแต่แรก ไม่ต้องเลือกรุ่นย่อยให้ปวดหัว',
+    pros: [
+      'ดีไซน์พรีเมียมไม่เหมือนใคร (ไฟหน้า-ไฟท้าย 3 วง Trio) งานประกอบและวัสดุภายในหรูระดับรถยุโรป',
+      'ได้ Frunk ด้านหน้าใหญ่ถึง 92 ลิตร (มีรูระบายน้ำล้างได้ด้วย!) และพื้นที่เก็บของท้ายรถจุใจ',
+      'ขับเคลื่อนล้อหลัง (RWD) 143 แรงม้า วงเลี้ยวแคบ คล่องตัวในเมืองแต่ขับสนุกเหมือนรถยุโรปเล็ก',
+      'ชาร์จเร็ว DC สูงสุด 100 kW พร้อม V2L 3.68 kW และดูแลโดยกลุ่มธนบุรี (ธนบุรีบลูสกาย)',
+    ],
+    cons: [
+      'ราคา 799,000 บาท สูงกว่าซิตี้ EV จีนทั่วไปอย่าง BYD Dolphin หรือ Geely EX2 พอสมควร (เน้นสายดีไซน์พรีเมียม)',
+      'แบตเตอรี่ 42.1 kWh วิ่งได้ 400 กม. (NEDC) เน้นใช้งานในเมือง-ชานเมืองเป็นหลัก ไม่ได้เน้นวิ่งไกล 500+ กม.',
+      'แบรนด์ใหม่ในไทย จำนวนโชว์รูมและศูนย์บริการยังจำกัดอยู่ในพื้นที่กรุงเทพฯ และหัวเมืองหลัก',
+    ],
+    bestFor:
+      'คนที่หลงรักงานดีไซน์พรีเมียมสไตล์ยุโรป (ฟีลคล้าย MINI Cooper EV แต่ราคาจับต้องได้กว่าเยอะ) และเน้นขับเท่ในเมือง',
+    boothCheckTip:
+      'เปิดฝากระโปรงหน้าดู Frunk 92 ลิตรที่มีจุกระบายน้ำ ลองสัมผัสวัสดุภายในกับหน้าจอ UI ของ NIO และถามเรื่องเครือข่ายศูนย์บริการของกลุ่มธนบุรีบลูสกาย',
+    priceAsOf: '2025–2026 (Thonburi Blue Sky / NIO Thailand)',
+  },
 ];

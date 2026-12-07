@@ -1,15 +1,17 @@
-import { Sparkles, Zap, Fuel, LayoutGrid } from 'lucide-react';
+import { Bike, Fuel, LayoutGrid, Sparkles, Zap } from 'lucide-react';
 import { formatBaht } from '../data';
 
-export type QuickPreset = 'all' | 'sweetspot' | 'bev' | 'hybrid';
+export type QuickPreset = 'all' | 'sweetspot' | 'bev' | 'hybrid' | 'motorcycle';
 
 interface HeroSpotlightProps {
   activePreset: QuickPreset;
   onSelectPreset: (preset: QuickPreset) => void;
   totalModels: number;
+  totalCars: number;
+  totalMotorcycles: number;
   totalBrands: number;
   sweetSpotCount: number;
-  lowestPrice: number;
+  lowestCarPrice: number;
   bevCount: number;
   hybridCount: number;
 }
@@ -18,9 +20,11 @@ export function HeroSpotlight({
   activePreset,
   onSelectPreset,
   totalModels,
+  totalCars,
+  totalMotorcycles,
   totalBrands,
   sweetSpotCount,
-  lowestPrice,
+  lowestCarPrice,
   bevCount,
   hybridCount,
 }: HeroSpotlightProps) {
@@ -34,6 +38,7 @@ export function HeroSpotlight({
     { id: 'sweetspot', label: 'งบ ~500K สุดคุ้ม (≤ 600K)', count: sweetSpotCount, icon: Sparkles },
     { id: 'bev', label: 'EV ล้วน (BEV)', count: bevCount, icon: Zap },
     { id: 'hybrid', label: 'Hybrid / REEV', count: hybridCount, icon: Fuel },
+    { id: 'motorcycle', label: 'มอเตอร์ไซค์ไฟฟ้า', count: totalMotorcycles, icon: Bike },
   ];
 
   return (
@@ -41,11 +46,11 @@ export function HeroSpotlight({
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-12 lg:px-8">
         <div className="max-w-3xl">
           <h1 className="text-balance text-3xl font-bold tracking-[-0.025em] text-[#141518] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
-            รถไฟฟ้า &amp; ไฮบริด งบไม่เกิน 1 ล้าน สำหรับเดินงาน Motor Show
+            รถไฟฟ้า ไฮบริด &amp; มอเตอร์ไซค์ไฟฟ้า สำหรับเดินงาน Motor Show
           </h1>
           <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-[#5A606B] sm:text-lg">
-            รวมราคาอย่างเป็นทางการในไทยทุกค่าย ทั้ง BEV, HEV, REEV และ PHEV
-            เปรียบเทียบความต่างรุ่นย่อย ข้อดี-ข้อเสีย และจุดที่ควรเช็คหน้าบูธในที่เดียว
+            รวมราคาอย่างเป็นทางการในไทยทุกค่าย ทั้งรถยนต์ EV / HEV / REEV / PHEV งบไม่เกิน 1 ล้าน
+            และมอเตอร์ไซค์ไฟฟ้ายอดนิยม พร้อมเทียบความต่างรุ่นย่อย ข้อดี-ข้อเสีย และจุดเช็คหน้าบูธ
           </p>
         </div>
 
@@ -86,7 +91,9 @@ export function HeroSpotlight({
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E6E2D8] pt-5 text-sm text-[#5A606B]">
           <div className="flex items-baseline gap-1.5">
             <span className="tabular-nums font-semibold text-[#141518]">{totalModels}</span>
-            <span>รุ่นในงบ ≤ 1 ล้าน</span>
+            <span>
+              รุ่นทั้งหมด ({totalCars} รถยนต์ · {totalMotorcycles} มอเตอร์ไซค์ไฟฟ้า)
+            </span>
           </div>
           <span className="hidden h-3.5 w-px bg-[#E6E2D8] sm:inline-block" aria-hidden="true" />
           <div className="flex items-baseline gap-1.5">
@@ -95,9 +102,9 @@ export function HeroSpotlight({
           </div>
           <span className="hidden h-3.5 w-px bg-[#E6E2D8] sm:inline-block" aria-hidden="true" />
           <div className="flex items-baseline gap-1.5">
-            <span>เริ่มต้นเพียง</span>
+            <span>รถยนต์เริ่มต้น</span>
             <span className="tabular-nums font-semibold text-[#D9441E]">
-              {lowestPrice > 0 ? formatBaht(lowestPrice) : '—'}
+              {lowestCarPrice > 0 ? formatBaht(lowestCarPrice) : '—'}
             </span>
           </div>
           <span className="hidden h-3.5 w-px bg-[#E6E2D8] sm:inline-block" aria-hidden="true" />

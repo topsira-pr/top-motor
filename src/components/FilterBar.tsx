@@ -1,6 +1,7 @@
 import { ArrowUpDown, RotateCcw, Search, X } from 'lucide-react';
 import type { BodyType } from '../data';
 
+export type VehicleCategoryFilter = 'all' | 'car' | 'motorcycle';
 export type BudgetFilter = 'all' | 'under550' | '550to750' | '750to1000';
 export type PowertrainFilter = 'all' | 'BEV' | 'HEV' | 'REEV_PHEV';
 export type SortOption = 'price-asc' | 'price-desc' | 'brand-asc';
@@ -8,6 +9,8 @@ export type SortOption = 'price-asc' | 'price-desc' | 'brand-asc';
 interface FilterBarProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  vehicleCategory: VehicleCategoryFilter;
+  onVehicleCategoryChange: (value: VehicleCategoryFilter) => void;
   budget: BudgetFilter;
   onBudgetChange: (value: BudgetFilter) => void;
   powertrain: PowertrainFilter;
@@ -22,6 +25,12 @@ interface FilterBarProps {
   hasActiveFilters: boolean;
   onResetFilters: () => void;
 }
+
+const CATEGORY_OPTIONS: { id: VehicleCategoryFilter; label: string }[] = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'car', label: 'รถยนต์' },
+  { id: 'motorcycle', label: 'มอเตอร์ไซค์ไฟฟ้า' },
+];
 
 const BUDGET_OPTIONS: { id: BudgetFilter; label: string }[] = [
   { id: 'all', label: 'ทั้งหมด' },
@@ -43,11 +52,14 @@ const BODY_TYPE_LABELS: Record<BodyType, string> = {
   Sedan: 'Sedan',
   SUV: 'SUV',
   MPV: 'MPV',
+  Motorcycle: 'มอเตอร์ไซค์',
 };
 
 export function FilterBar({
   searchQuery,
   onSearchChange,
+  vehicleCategory,
+  onVehicleCategoryChange,
   budget,
   onBudgetChange,
   powertrain,
@@ -62,6 +74,8 @@ export function FilterBar({
   hasActiveFilters,
   onResetFilters,
 }: FilterBarProps) {
+  const isMotorcycleMode = vehicleCategory === 'motorcycle';
+
   return (
     <section
       aria-label="ค้นหาและกรองรุ่นรถ"
@@ -79,7 +93,7 @@ export function FilterBar({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="ค้นหาชื่อรุ่น ยี่ห้อ หรือจุดเด่น เช่น Dolphin, Yaris, 500K, SUV..."
+              placeholder="ค้นหาชื่อรุ่น ยี่ห้อ หรือจุดเด่น เช่น firefly, Dolphin, Yaris, SLEEK, ZEEHO..."
               aria-label="ค้นหารุ่นรถ"
               className="w-full rounded-xl border border-[#E6E2D8] bg-[#F7F5F0]/70 py-2.5 pl-10 pr-9 text-sm text-[#141518] placeholder:text-[#5A606B] transition-colors focus:border-[#D9441E] focus:bg-white focus:outline-none"
             />
@@ -115,20 +129,20 @@ export function FilterBar({
 
         {/* Filter rows */}
         <div className="mt-4 flex flex-col gap-3 border-t border-[#E6E2D8] pt-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3">
-          {/* Budget */}
+          {/* Vehicle Category */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-[#5A606B]">งบประมาณ</span>
-            {BUDGET_OPTIONS.map((opt) => {
-              const active = budget === opt.id;
+            <span className="mr-1 text-xs font-semibold text-[#5A606B]">ประเภท</span>
+            {CATEGORY_OPTIONS.map((opt) => {
+              const active = vehicleCategory === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => onBudgetChange(opt.id)}
+                  onClick={() => onVehicleCategoryChange(opt.id)}
                   aria-pressed={active}
-                  className={`tabular-nums rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-[#141518] bg-[#141518] text-white'
+                      ? 'border-[#D9441E] bg-[#D9441E] text-white'
                       : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
                   }`}
                 >
@@ -137,64 +151,93 @@ export function FilterBar({
               );
             })}
           </div>
+
+          {/* Budget (for cars / all) */}
+          {!isMotorcycleMode && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold text-[#5A606B]">งบประมาณ</span>
+              {BUDGET_OPTIONS.map((opt) => {
+                const active = budget === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onBudgetChange(opt.id)}
+                    aria-pressed={active}
+                    className={`tabular-nums rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#141518] bg-[#141518] text-white'
+                        : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Powertrain */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-[#5A606B]">ระบบขับเคลื่อน</span>
-            {POWERTRAIN_OPTIONS.map((opt) => {
-              const active = powertrain === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => onPowertrainChange(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-[#141518] bg-[#141518] text-white'
-                      : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+          {!isMotorcycleMode && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold text-[#5A606B]">ระบบขับเคลื่อน</span>
+              {POWERTRAIN_OPTIONS.map((opt) => {
+                const active = powertrain === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onPowertrainChange(opt.id)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#141518] bg-[#141518] text-white'
+                        : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Body type */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-[#5A606B]">ตัวถัง</span>
-            <button
-              type="button"
-              onClick={() => onBodyTypeChange('all')}
-              aria-pressed={bodyType === 'all'}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                bodyType === 'all'
-                  ? 'border-[#141518] bg-[#141518] text-white'
-                  : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
-              }`}
-            >
-              ทั้งหมด
-            </button>
-            {availableBodyTypes.map((bt) => {
-              const active = bodyType === bt;
-              return (
-                <button
-                  key={bt}
-                  type="button"
-                  onClick={() => onBodyTypeChange(bt)}
-                  aria-pressed={active}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-[#141518] bg-[#141518] text-white'
-                      : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
-                  }`}
-                >
-                  {BODY_TYPE_LABELS[bt]}
-                </button>
-              );
-            })}
-          </div>
+          {!isMotorcycleMode && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-semibold text-[#5A606B]">ตัวถัง</span>
+              <button
+                type="button"
+                onClick={() => onBodyTypeChange('all')}
+                aria-pressed={bodyType === 'all'}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  bodyType === 'all'
+                    ? 'border-[#141518] bg-[#141518] text-white'
+                    : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
+                }`}
+              >
+                ทั้งหมด
+              </button>
+              {availableBodyTypes.map((bt) => {
+                const active = bodyType === bt;
+                return (
+                  <button
+                    key={bt}
+                    type="button"
+                    onClick={() => onBodyTypeChange(bt)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#141518] bg-[#141518] text-white'
+                        : 'border-[#E6E2D8] bg-[#F7F5F0]/60 text-[#141518] hover:border-[#D5CFC1] hover:bg-[#F1EDE4]'
+                    }`}
+                  >
+                    {BODY_TYPE_LABELS[bt]}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

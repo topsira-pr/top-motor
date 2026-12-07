@@ -1,12 +1,13 @@
 import { carsBudget } from './cars-budget';
 import { carsMidrange } from './cars-midrange';
+import { motorcycles } from './motorcycles';
 import { brands } from './brands';
 import type { BrandInfo, CarModel, PowertrainType } from './types';
 
 export type { BrandInfo, CarModel, CarVariant, BodyType, PowertrainType } from './types';
-export { brands };
+export { brands, motorcycles };
 
-export const allCars: CarModel[] = [...carsBudget, ...carsMidrange].sort(
+export const allCars: CarModel[] = [...carsBudget, ...carsMidrange, ...motorcycles].sort(
   (a, b) => a.startingPrice - b.startingPrice
 );
 

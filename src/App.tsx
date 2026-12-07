@@ -10,6 +10,7 @@ import {
   type BudgetFilter,
   type PowertrainFilter,
   type SortOption,
+  type VehicleCategoryFilter,
 } from './components/FilterBar';
 import { CarCard } from './components/CarCard';
 import { CarDetailModal } from './components/CarDetailModal';
@@ -18,7 +19,18 @@ import { ShortlistModal } from './components/ShortlistModal';
 
 const SHORTLIST_STORAGE_KEY = 'top-motor-shortlist-v1';
 
-const BODY_TYPE_ORDER: BodyType[] = ['City Car', 'Hatchback', 'Sedan', 'SUV', 'MPV'];
+const BODY_TYPE_ORDER: BodyType[] = [
+  'City Car',
+  'Hatchback',
+  'Sedan',
+  'SUV',
+  'MPV',
+  'Motorcycle',
+];
+
+function isMotorcycle(car: CarModel): boolean {
+  return car.vehicleCategory === 'motorcycle' || car.bodyType === 'Motorcycle';
+}
 
 export default function App() {
   const [showBrandGuide, setShowBrandGuide] = useState(false);
@@ -26,6 +38,7 @@ export default function App() {
   const [activePreset, setActivePreset] = useState<QuickPreset>('all');
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [vehicleCategory, setVehicleCategory] = useState<VehicleCategoryFilter>('all');
   const [budget, setBudget] = useState<BudgetFilter>('all');
   const [powertrain, setPowertrain] = useState<PowertrainFilter>('all');
   const [bodyType, setBodyType] = useState<BodyType | 'all'>('all');
@@ -57,18 +70,20 @@ export default function App() {
 
   const stats = useMemo(() => {
     const brandSet = new Set(allCars.map((c) => c.brandId));
-    const lowestPrice =
-      allCars.length > 0 ? Math.min(...allCars.map((c) => c.startingPrice)) : 0;
-    const sweetSpotCount = allCars.filter(
-      (c) => c.is500kSweetSpot || c.startingPrice <= 600_000
-    ).length;
+    const carsOnly = allCars.filter((c) => !isMotorcycle(c));
+    const motosOnly = allCars.filter((c) => isMotorcycle(c));
+    const lowestCarPrice =
+      carsOnly.length > 0 ? Math.min(...carsOnly.map((c) => c.startingPrice)) : 0;
+    const sweetSpotCount = carsOnly.filter((c) => c.is500kSweetSpot).length;
     const bevCount = allCars.filter((c) => c.powertrain === 'BEV').length;
     const hybridCount = allCars.filter((c) => c.powertrain !== 'BEV').length;
 
     return {
       totalModels: allCars.length,
+      totalCars: carsOnly.length,
+      totalMotorcycles: motosOnly.length,
       totalBrands: brandSet.size,
-      lowestPrice,
+      lowestCarPrice,
       sweetSpotCount,
       bevCount,
       hybridCount,
@@ -85,18 +100,22 @@ export default function App() {
     setSelectedBrandId(null);
     setBodyType('all');
     setSearchQuery('');
+    setBudget('all');
 
     if (preset === 'all') {
-      setBudget('all');
+      setVehicleCategory('all');
       setPowertrain('all');
     } else if (preset === 'sweetspot') {
-      setBudget('all');
+      setVehicleCategory('car');
       setPowertrain('all');
     } else if (preset === 'bev') {
-      setBudget('all');
+      setVehicleCategory('all');
       setPowertrain('BEV');
     } else if (preset === 'hybrid') {
-      setBudget('all');
+      setVehicleCategory('car');
+      setPowertrain('all');
+    } else if (preset === 'motorcycle') {
+      setVehicleCategory('motorcycle');
       setPowertrain('all');
     }
   };
@@ -105,50 +124,84 @@ export default function App() {
     setActivePreset('all');
     setSelectedBrandId(null);
     setSearchQuery('');
+    setVehicleCategory('all');
     setBudget('all');
     setPowertrain('all');
     setBodyType('all');
     setSortBy('price-asc');
   };
 
+  const handleVehicleCategoryChange = (val: VehicleCategoryFilter) => {
+    setVehicleCategory(val);
+    if (val === 'motorcycle') {
+      setActivePreset('motorcycle');
+      setBudget('all');
+      setPowertrain('all');
+      setBodyType('all');
+    } else {
+      if (activePreset === 'motorcycle') setActivePreset('all');
+      if (val === 'car' && bodyType === 'Motorcycle') setBodyType('all');
+    }
+  };
+
   const handleBudgetChange = (val: BudgetFilter) => {
     setBudget(val);
-    if (activePreset === 'sweetspot') setActivePreset('all');
+    if (activePreset === 'sweetspot' || activePreset === 'motorcycle') setActivePreset('all');
   };
 
   const handlePowertrainChange = (val: PowertrainFilter) => {
     setPowertrain(val);
     if (val === 'BEV') setActivePreset('bev');
-    else if (val === 'all' && activePreset !== 'sweetspot') setActivePreset('all');
-    else if (activePreset === 'hybrid' || activePreset === 'bev') setActivePreset('all');
+    else if (val === 'all' && activePreset !== 'sweetspot' && activePreset !== 'motorcycle') {
+      setActivePreset('all');
+    } else if (activePreset === 'hybrid' || activePreset === 'bev') {
+      setActivePreset('all');
+    }
+  };
+
+  const handleBodyTypeChange = (val: BodyType | 'all') => {
+    setBodyType(val);
+    if (val === 'Motorcycle') {
+      setVehicleCategory('motorcycle');
+      setActivePreset('motorcycle');
+      setBudget('all');
+      setPowertrain('all');
+    }
   };
 
   const filteredCars = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     const list = allCars.filter((car) => {
+      const moto = isMotorcycle(car);
+
       if (selectedBrandId && car.brandId !== selectedBrandId) return false;
 
-      if (activePreset === 'sweetspot' && !(car.is500kSweetSpot || car.startingPrice <= 600_000)) {
+      if (vehicleCategory === 'car' && moto) return false;
+      if (vehicleCategory === 'motorcycle' && !moto) return false;
+
+      if (activePreset === 'sweetspot' && (moto || !car.is500kSweetSpot)) {
         return false;
       }
-      if (activePreset === 'hybrid' && car.powertrain === 'BEV') {
+      if (activePreset === 'hybrid' && (moto || car.powertrain === 'BEV')) {
         return false;
       }
 
-      if (budget === 'under550' && car.startingPrice > 550_000) return false;
-      if (budget === '550to750' && (car.startingPrice <= 550_000 || car.startingPrice > 750_000)) {
-        return false;
-      }
-      if (budget === '750to1000' && car.startingPrice <= 750_000) return false;
+      if (vehicleCategory !== 'motorcycle') {
+        if (budget === 'under550' && car.startingPrice > 550_000) return false;
+        if (budget === '550to750' && (car.startingPrice <= 550_000 || car.startingPrice > 750_000)) {
+          return false;
+        }
+        if (budget === '750to1000' && car.startingPrice <= 750_000) return false;
 
-      if (powertrain === 'BEV' && car.powertrain !== 'BEV') return false;
-      if (powertrain === 'HEV' && car.powertrain !== 'HEV') return false;
-      if (powertrain === 'REEV_PHEV' && car.powertrain !== 'REEV' && car.powertrain !== 'PHEV') {
-        return false;
-      }
+        if (powertrain === 'BEV' && car.powertrain !== 'BEV') return false;
+        if (powertrain === 'HEV' && car.powertrain !== 'HEV') return false;
+        if (powertrain === 'REEV_PHEV' && car.powertrain !== 'REEV' && car.powertrain !== 'PHEV') {
+          return false;
+        }
 
-      if (bodyType !== 'all' && car.bodyType !== bodyType) return false;
+        if (bodyType !== 'all' && car.bodyType !== bodyType) return false;
+      }
 
       if (q) {
         const haystack = [
@@ -158,6 +211,7 @@ export default function App() {
           car.powertrain,
           car.powertrainLabel,
           car.bodyType,
+          moto ? 'มอเตอร์ไซค์ไฟฟ้า motorcycle scooter' : 'รถยนต์ car',
           car.tagline,
           car.bestFor,
         ]
@@ -174,11 +228,21 @@ export default function App() {
       if (sortBy === 'price-desc') return b.startingPrice - a.startingPrice;
       return a.brandName.localeCompare(b.brandName) || a.startingPrice - b.startingPrice;
     });
-  }, [activePreset, selectedBrandId, budget, powertrain, bodyType, searchQuery, sortBy]);
+  }, [
+    activePreset,
+    selectedBrandId,
+    vehicleCategory,
+    budget,
+    powertrain,
+    bodyType,
+    searchQuery,
+    sortBy,
+  ]);
 
   const hasActiveFilters =
     activePreset !== 'all' ||
     selectedBrandId !== null ||
+    vehicleCategory !== 'all' ||
     searchQuery.trim() !== '' ||
     budget !== 'all' ||
     powertrain !== 'all' ||
@@ -233,9 +297,11 @@ export default function App() {
           activePreset={activePreset}
           onSelectPreset={handleSelectPreset}
           totalModels={stats.totalModels}
+          totalCars={stats.totalCars}
+          totalMotorcycles={stats.totalMotorcycles}
           totalBrands={stats.totalBrands}
           sweetSpotCount={stats.sweetSpotCount}
-          lowestPrice={stats.lowestPrice}
+          lowestCarPrice={stats.lowestCarPrice}
           bevCount={stats.bevCount}
           hybridCount={stats.hybridCount}
         />
@@ -252,12 +318,14 @@ export default function App() {
         <FilterBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          vehicleCategory={vehicleCategory}
+          onVehicleCategoryChange={handleVehicleCategoryChange}
           budget={budget}
           onBudgetChange={handleBudgetChange}
           powertrain={powertrain}
           onPowertrainChange={handlePowertrainChange}
           bodyType={bodyType}
-          onBodyTypeChange={setBodyType}
+          onBodyTypeChange={handleBodyTypeChange}
           availableBodyTypes={availableBodyTypes}
           sortBy={sortBy}
           onSortChange={setSortBy}

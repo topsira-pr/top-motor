@@ -1,6 +1,6 @@
 export type PowertrainType = 'BEV' | 'HEV' | 'REEV' | 'PHEV';
 
-export type BodyType = 'City Car' | 'Hatchback' | 'Sedan' | 'SUV' | 'MPV';
+export type BodyType = 'City Car' | 'Hatchback' | 'Sedan' | 'SUV' | 'MPV' | 'Motorcycle';
 
 export interface CarVariant {
   name: string;
@@ -25,6 +25,7 @@ export interface CarModel {
   powertrain: PowertrainType;
   powertrainLabel: string;
   bodyType: BodyType;
+  vehicleCategory?: 'car' | 'motorcycle';
   seats: number;
   startingPrice: number;
   maxPrice: number;
