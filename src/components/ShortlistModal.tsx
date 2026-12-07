@@ -10,7 +10,13 @@ import {
   X,
 } from 'lucide-react';
 import type { CarModel } from '../data';
-import { formatBaht, getPowertrainMeta, resolveCarImage } from '../data';
+import {
+  formatBaht,
+  getCarPriceDisplay,
+  getPowertrainMeta,
+  isPricedVehicle,
+  resolveCarImage,
+} from '../data';
 
 interface ShortlistModalProps {
   isOpen: boolean;
@@ -56,10 +62,11 @@ export function ShortlistModal({
       'เช็กลิสต์รถที่เล็งไว้ไปดูงาน Motor Show (TOP MOTOR)',
       '--------------------------------',
       ...cars.map((car, index) => {
-        const priceText =
-          car.maxPrice > car.startingPrice
-            ? `${formatBaht(car.startingPrice)} – ${formatBaht(car.maxPrice)}`
-            : formatBaht(car.startingPrice);
+        const priceText = !isPricedVehicle(car)
+          ? getCarPriceDisplay(car)
+          : car.maxPrice > car.startingPrice
+          ? `${formatBaht(car.startingPrice)} – ${formatBaht(car.maxPrice)}`
+          : formatBaht(car.startingPrice);
         return [
           `${index + 1}. ${car.fullName} (${car.powertrain})`,
           `   ราคาทางการ: ${priceText} (${car.variants.length} รุ่นย่อย)`,
@@ -185,12 +192,18 @@ export function ShortlistModal({
                         </div>
 
                         <div className="tabular-nums mt-1 text-sm font-bold text-[#141518]">
-                          {formatBaht(car.startingPrice)}
-                          {car.maxPrice > car.startingPrice && (
-                            <span className="font-normal text-[#5A606B]">
-                              {' '}
-                              – {formatBaht(car.maxPrice)}
-                            </span>
+                          {isPricedVehicle(car) ? (
+                            <>
+                              {formatBaht(car.startingPrice)}
+                              {car.maxPrice > car.startingPrice && (
+                                <span className="font-normal text-[#5A606B]">
+                                  {' '}
+                                  – {formatBaht(car.maxPrice)}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-[#5A2ED6]">{getCarPriceDisplay(car)}</span>
                           )}
                         </div>
                       </div>

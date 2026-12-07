@@ -1,7 +1,7 @@
 import { ArrowUpDown, RotateCcw, Search, X } from 'lucide-react';
 import type { BodyType } from '../data';
 
-export type VehicleCategoryFilter = 'all' | 'car' | 'motorcycle';
+export type VehicleCategoryFilter = 'all' | 'car' | 'motorcycle' | 'spotlight';
 export type BudgetFilter = 'all' | 'under550' | '550to750' | '750to1000';
 export type PowertrainFilter = 'all' | 'BEV' | 'HEV' | 'REEV_PHEV';
 export type SortOption = 'price-asc' | 'price-desc' | 'brand-asc';
@@ -28,8 +28,9 @@ interface FilterBarProps {
 
 const CATEGORY_OPTIONS: { id: VehicleCategoryFilter; label: string }[] = [
   { id: 'all', label: 'ทั้งหมด' },
-  { id: 'car', label: 'รถยนต์' },
+  { id: 'car', label: 'รถยนต์ ≤ 1 ล้าน' },
   { id: 'motorcycle', label: 'มอเตอร์ไซค์ไฟฟ้า' },
+  { id: 'spotlight', label: 'ไฮไลต์ & Concept' },
 ];
 
 const BUDGET_OPTIONS: { id: BudgetFilter; label: string }[] = [
@@ -75,6 +76,8 @@ export function FilterBar({
   onResetFilters,
 }: FilterBarProps) {
   const isMotorcycleMode = vehicleCategory === 'motorcycle';
+  const isSpotlightMode = vehicleCategory === 'spotlight';
+  const showCarFilters = !isMotorcycleMode && !isSpotlightMode;
 
   return (
     <section
@@ -153,7 +156,7 @@ export function FilterBar({
           </div>
 
           {/* Budget (for cars / all) */}
-          {!isMotorcycleMode && (
+          {showCarFilters && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs font-semibold text-[#5A606B]">งบประมาณ</span>
               {BUDGET_OPTIONS.map((opt) => {
@@ -178,7 +181,7 @@ export function FilterBar({
           )}
 
           {/* Powertrain */}
-          {!isMotorcycleMode && (
+          {showCarFilters && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs font-semibold text-[#5A606B]">ระบบขับเคลื่อน</span>
               {POWERTRAIN_OPTIONS.map((opt) => {
@@ -203,7 +206,7 @@ export function FilterBar({
           )}
 
           {/* Body type */}
-          {!isMotorcycleMode && (
+          {showCarFilters && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs font-semibold text-[#5A606B]">ตัวถัง</span>
               <button

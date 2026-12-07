@@ -1,7 +1,13 @@
 import { useState } from 'react';
-import { ArrowUpRight, Car, Check, Heart, Scale, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Car, Check, Heart, Scale, Sparkles, Star } from 'lucide-react';
 import type { CarModel } from '../data';
-import { formatBaht, getPowertrainMeta, resolveCarImage } from '../data';
+import {
+  formatBaht,
+  getCarPriceDisplay,
+  getPowertrainMeta,
+  isPricedVehicle,
+  resolveCarImage,
+} from '../data';
 
 interface CarCardProps {
   car: CarModel;
@@ -73,6 +79,19 @@ export function CarCard({
               <span>งบ 500K!</span>
             </span>
           )}
+
+          {car.vehicleCategory === 'spotlight' &&
+            (car.isConcept ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#5A2ED6] px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+                <Star className="h-3 w-3" strokeWidth={2} />
+                <span>CONCEPT</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#9A5B13] px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+                <Star className="h-3 w-3" strokeWidth={2} />
+                <span>เกินงบ 1M · น่าแวะดู</span>
+              </span>
+            ))}
         </div>
 
         {/* Top-right Shortlist heart */}
@@ -117,14 +136,22 @@ export function CarCard({
           </span>
         </div>
 
-        {/* Official starting price */}
+        {/* Official starting price or concept label */}
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="tabular-nums font-display text-2xl font-bold tracking-tight text-[#141518]">
-            {formatBaht(car.startingPrice)}
-          </span>
-          {car.maxPrice > car.startingPrice && (
-            <span className="tabular-nums text-xs font-medium text-[#5A606B]">
-              – {formatBaht(car.maxPrice)}
+          {isPricedVehicle(car) ? (
+            <>
+              <span className="tabular-nums font-display text-2xl font-bold tracking-tight text-[#141518]">
+                {formatBaht(car.startingPrice)}
+              </span>
+              {car.maxPrice > car.startingPrice && (
+                <span className="tabular-nums text-xs font-medium text-[#5A606B]">
+                  – {formatBaht(car.maxPrice)}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="font-display text-lg font-bold tracking-tight text-[#5A2ED6]">
+              {getCarPriceDisplay(car)}
             </span>
           )}
         </div>

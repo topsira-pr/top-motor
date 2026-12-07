@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
 import { Award, Car, Check, Scale, Trash2, X } from 'lucide-react';
 import type { CarModel } from '../data';
-import { formatBaht, getPowertrainMeta, resolveCarImage } from '../data';
+import {
+  formatBaht,
+  getCarPriceDisplay,
+  getPowertrainMeta,
+  isPricedVehicle,
+  resolveCarImage,
+} from '../data';
 
 interface CompareDrawerProps {
   selectedCars: CarModel[];
@@ -38,7 +44,11 @@ export function CompareDrawer({
 
   if (selectedCars.length === 0) return null;
 
-  const lowestStartingPrice = Math.min(...selectedCars.map((c) => c.startingPrice));
+  const pricedSelected = selectedCars.filter((c) => isPricedVehicle(c));
+  const lowestStartingPrice =
+    pricedSelected.length >= 2
+      ? Math.min(...pricedSelected.map((c) => c.startingPrice))
+      : null;
 
   return (
     <>
@@ -180,8 +190,11 @@ export function CompareDrawer({
                         ช่วงราคาทางการ
                       </th>
                       {selectedCars.map((car) => {
+                        const priced = isPricedVehicle(car);
                         const isLowest =
-                          selectedCars.length > 1 && car.startingPrice === lowestStartingPrice;
+                          priced &&
+                          lowestStartingPrice !== null &&
+                          car.startingPrice === lowestStartingPrice;
                         return (
                           <td
                             key={car.id}
@@ -189,19 +202,27 @@ export function CompareDrawer({
                               isLowest ? 'bg-[#0F7B55]/[0.05]' : ''
                             }`}
                           >
-                            <div className="font-display text-lg font-bold text-[#141518]">
-                              {formatBaht(car.startingPrice)}
-                            </div>
-                            {car.maxPrice > car.startingPrice && (
-                              <div className="text-xs text-[#5A606B]">
-                                ถึง {formatBaht(car.maxPrice)}
+                            {priced ? (
+                              <>
+                                <div className="font-display text-lg font-bold text-[#141518]">
+                                  {formatBaht(car.startingPrice)}
+                                </div>
+                                {car.maxPrice > car.startingPrice && (
+                                  <div className="text-xs text-[#5A606B]">
+                                    ถึง {formatBaht(car.maxPrice)}
+                                  </div>
+                                )}
+                                {isLowest && (
+                                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0F7B55] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                                    <Award className="h-3 w-3" />
+                                    ราคาเริ่มต้นต่ำสุด
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <div className="font-display text-base font-bold text-[#5A2ED6]">
+                                {getCarPriceDisplay(car)}
                               </div>
-                            )}
-                            {isLowest && (
-                              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#0F7B55] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                                <Award className="h-3 w-3" />
-                                ราคาเริ่มต้นต่ำสุด
-                              </span>
                             )}
                           </td>
                         );

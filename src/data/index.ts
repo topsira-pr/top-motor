@@ -1,15 +1,44 @@
 import { carsBudget } from './cars-budget';
 import { carsMidrange } from './cars-midrange';
 import { motorcycles } from './motorcycles';
+import { spotlightVehicles } from './spotlight';
 import { brands } from './brands';
-import type { BrandInfo, CarModel, PowertrainType } from './types';
+import type { BrandInfo, CarModel, CarVariant, PowertrainType } from './types';
 
 export type { BrandInfo, CarModel, CarVariant, BodyType, PowertrainType } from './types';
-export { brands, motorcycles };
+export { brands, motorcycles, spotlightVehicles };
 
-export const allCars: CarModel[] = [...carsBudget, ...carsMidrange, ...motorcycles].sort(
-  (a, b) => a.startingPrice - b.startingPrice
-);
+export const allCars: CarModel[] = [
+  ...carsBudget,
+  ...carsMidrange,
+  ...motorcycles,
+  ...spotlightVehicles,
+].sort((a, b) => {
+  const aZero = a.isConcept || a.startingPrice <= 0;
+  const bZero = b.isConcept || b.startingPrice <= 0;
+  if (aZero && bZero) return a.brandName.localeCompare(b.brandName);
+  if (aZero) return 1;
+  if (bZero) return -1;
+  return a.startingPrice - b.startingPrice;
+});
+
+export function isPricedVehicle(car: CarModel): boolean {
+  return !car.isConcept && car.startingPrice > 0;
+}
+
+export function getCarPriceDisplay(car: CarModel): string {
+  if (!isPricedVehicle(car)) {
+    return car.priceDisplayLabel ?? 'รถต้นแบบ (Concept)';
+  }
+  return formatBaht(car.startingPrice);
+}
+
+export function getVariantPriceDisplay(variant: CarVariant, car?: CarModel): string {
+  if (variant.officialPrice <= 0) {
+    return variant.priceDisplayLabel ?? car?.priceDisplayLabel ?? 'รถต้นแบบ (Concept)';
+  }
+  return formatBaht(variant.officialPrice);
+}
 
 export function formatBaht(amount: number): string {
   return `฿${amount.toLocaleString('th-TH')}`;

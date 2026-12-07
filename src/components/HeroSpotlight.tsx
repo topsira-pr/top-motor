@@ -1,7 +1,7 @@
-import { Bike, Fuel, LayoutGrid, Sparkles, Zap } from 'lucide-react';
+import { Bike, Fuel, LayoutGrid, Sparkles, Star, Zap } from 'lucide-react';
 import { formatBaht } from '../data';
 
-export type QuickPreset = 'all' | 'sweetspot' | 'bev' | 'hybrid' | 'motorcycle';
+export type QuickPreset = 'all' | 'sweetspot' | 'bev' | 'hybrid' | 'motorcycle' | 'spotlight';
 
 interface HeroSpotlightProps {
   activePreset: QuickPreset;
@@ -9,6 +9,7 @@ interface HeroSpotlightProps {
   totalModels: number;
   totalCars: number;
   totalMotorcycles: number;
+  totalSpotlights: number;
   totalBrands: number;
   sweetSpotCount: number;
   lowestCarPrice: number;
@@ -22,6 +23,7 @@ export function HeroSpotlight({
   totalModels,
   totalCars,
   totalMotorcycles,
+  totalSpotlights,
   totalBrands,
   sweetSpotCount,
   lowestCarPrice,
@@ -39,6 +41,7 @@ export function HeroSpotlight({
     { id: 'bev', label: 'EV ล้วน (BEV)', count: bevCount, icon: Zap },
     { id: 'hybrid', label: 'Hybrid / REEV', count: hybridCount, icon: Fuel },
     { id: 'motorcycle', label: 'มอเตอร์ไซค์ไฟฟ้า', count: totalMotorcycles, icon: Bike },
+    { id: 'spotlight', label: 'รุ่นไฮไลต์ & Concept', count: totalSpotlights, icon: Star },
   ];
 
   return (
@@ -50,7 +53,7 @@ export function HeroSpotlight({
           </h1>
           <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-[#5A606B] sm:text-lg">
             รวมราคาอย่างเป็นทางการในไทยทุกค่าย ทั้งรถยนต์ EV / HEV / REEV / PHEV งบไม่เกิน 1 ล้าน
-            และมอเตอร์ไซค์ไฟฟ้ายอดนิยม พร้อมเทียบความต่างรุ่นย่อย ข้อดี-ข้อเสีย และจุดเช็คหน้าบูธ
+            มอเตอร์ไซค์ไฟฟ้ายอดนิยม และโซนรุ่นไฮไลต์ &amp; Concept ที่น่าแวะชมหน้าบูธ
           </p>
         </div>
 
@@ -92,7 +95,8 @@ export function HeroSpotlight({
           <div className="flex items-baseline gap-1.5">
             <span className="tabular-nums font-semibold text-[#141518]">{totalModels}</span>
             <span>
-              รุ่นทั้งหมด ({totalCars} รถยนต์ · {totalMotorcycles} มอเตอร์ไซค์ไฟฟ้า)
+              รุ่นทั้งหมด ({totalCars} รถยนต์ ≤ 1M · {totalMotorcycles} มอเตอร์ไซค์ไฟฟ้า ·{' '}
+              {totalSpotlights} ไฮไลต์/Concept)
             </span>
           </div>
           <span className="hidden h-3.5 w-px bg-[#E6E2D8] sm:inline-block" aria-hidden="true" />

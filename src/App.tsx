@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, SearchX } from 'lucide-react';
-import { allCars, brands } from './data';
+import { allCars, brands, isPricedVehicle } from './data';
 import type { BodyType, CarModel } from './data';
 import { Header } from './components/Header';
 import { HeroSpotlight, type QuickPreset } from './components/HeroSpotlight';
@@ -30,6 +30,14 @@ const BODY_TYPE_ORDER: BodyType[] = [
 
 function isMotorcycle(car: CarModel): boolean {
   return car.vehicleCategory === 'motorcycle' || car.bodyType === 'Motorcycle';
+}
+
+function isSpotlight(car: CarModel): boolean {
+  return car.vehicleCategory === 'spotlight';
+}
+
+function isUnder1MCar(car: CarModel): boolean {
+  return !isMotorcycle(car) && !isSpotlight(car);
 }
 
 export default function App() {
@@ -70,10 +78,12 @@ export default function App() {
 
   const stats = useMemo(() => {
     const brandSet = new Set(allCars.map((c) => c.brandId));
-    const carsOnly = allCars.filter((c) => !isMotorcycle(c));
+    const carsOnly = allCars.filter((c) => isUnder1MCar(c));
     const motosOnly = allCars.filter((c) => isMotorcycle(c));
+    const spotlightsOnly = allCars.filter((c) => isSpotlight(c));
+    const pricedCars = carsOnly.filter((c) => isPricedVehicle(c));
     const lowestCarPrice =
-      carsOnly.length > 0 ? Math.min(...carsOnly.map((c) => c.startingPrice)) : 0;
+      pricedCars.length > 0 ? Math.min(...pricedCars.map((c) => c.startingPrice)) : 0;
     const sweetSpotCount = carsOnly.filter((c) => c.is500kSweetSpot).length;
     const bevCount = allCars.filter((c) => c.powertrain === 'BEV').length;
     const hybridCount = allCars.filter((c) => c.powertrain !== 'BEV').length;
@@ -82,6 +92,7 @@ export default function App() {
       totalModels: allCars.length,
       totalCars: carsOnly.length,
       totalMotorcycles: motosOnly.length,
+      totalSpotlights: spotlightsOnly.length,
       totalBrands: brandSet.size,
       lowestCarPrice,
       sweetSpotCount,
@@ -117,6 +128,9 @@ export default function App() {
     } else if (preset === 'motorcycle') {
       setVehicleCategory('motorcycle');
       setPowertrain('all');
+    } else if (preset === 'spotlight') {
+      setVehicleCategory('spotlight');
+      setPowertrain('all');
     }
   };
 
@@ -138,21 +152,39 @@ export default function App() {
       setBudget('all');
       setPowertrain('all');
       setBodyType('all');
+    } else if (val === 'spotlight') {
+      setActivePreset('spotlight');
+      setBudget('all');
+      setPowertrain('all');
+      setBodyType('all');
     } else {
-      if (activePreset === 'motorcycle') setActivePreset('all');
+      if (activePreset === 'motorcycle' || activePreset === 'spotlight') {
+        setActivePreset('all');
+      }
       if (val === 'car' && bodyType === 'Motorcycle') setBodyType('all');
     }
   };
 
   const handleBudgetChange = (val: BudgetFilter) => {
     setBudget(val);
-    if (activePreset === 'sweetspot' || activePreset === 'motorcycle') setActivePreset('all');
+    if (
+      activePreset === 'sweetspot' ||
+      activePreset === 'motorcycle' ||
+      activePreset === 'spotlight'
+    ) {
+      setActivePreset('all');
+    }
   };
 
   const handlePowertrainChange = (val: PowertrainFilter) => {
     setPowertrain(val);
     if (val === 'BEV') setActivePreset('bev');
-    else if (val === 'all' && activePreset !== 'sweetspot' && activePreset !== 'motorcycle') {
+    else if (
+      val === 'all' &&
+      activePreset !== 'sweetspot' &&
+      activePreset !== 'motorcycle' &&
+      activePreset !== 'spotlight'
+    ) {
       setActivePreset('all');
     } else if (activePreset === 'hybrid' || activePreset === 'bev') {
       setActivePreset('all');
@@ -174,25 +206,36 @@ export default function App() {
 
     const list = allCars.filter((car) => {
       const moto = isMotorcycle(car);
+      const spotlight = isSpotlight(car);
+      const priced = isPricedVehicle(car);
 
       if (selectedBrandId && car.brandId !== selectedBrandId) return false;
 
-      if (vehicleCategory === 'car' && moto) return false;
+      if (vehicleCategory === 'car' && !isUnder1MCar(car)) return false;
       if (vehicleCategory === 'motorcycle' && !moto) return false;
+      if (vehicleCategory === 'spotlight' && !spotlight) return false;
 
-      if (activePreset === 'sweetspot' && (moto || !car.is500kSweetSpot)) {
+      if (activePreset === 'sweetspot' && (!isUnder1MCar(car) || !car.is500kSweetSpot)) {
         return false;
       }
-      if (activePreset === 'hybrid' && (moto || car.powertrain === 'BEV')) {
+      if (activePreset === 'hybrid' && (!isUnder1MCar(car) || car.powertrain === 'BEV')) {
         return false;
       }
 
-      if (vehicleCategory !== 'motorcycle') {
-        if (budget === 'under550' && car.startingPrice > 550_000) return false;
-        if (budget === '550to750' && (car.startingPrice <= 550_000 || car.startingPrice > 750_000)) {
+      if (vehicleCategory !== 'motorcycle' && vehicleCategory !== 'spotlight') {
+        if (budget === 'under550' && (!priced || car.startingPrice > 550_000)) return false;
+        if (
+          budget === '550to750' &&
+          (!priced || car.startingPrice <= 550_000 || car.startingPrice > 750_000)
+        ) {
           return false;
         }
-        if (budget === '750to1000' && car.startingPrice <= 750_000) return false;
+        if (
+          budget === '750to1000' &&
+          (!priced || car.startingPrice <= 750_000 || car.startingPrice > 1_000_000)
+        ) {
+          return false;
+        }
 
         if (powertrain === 'BEV' && car.powertrain !== 'BEV') return false;
         if (powertrain === 'HEV' && car.powertrain !== 'HEV') return false;
@@ -211,7 +254,10 @@ export default function App() {
           car.powertrain,
           car.powertrainLabel,
           car.bodyType,
-          moto ? 'มอเตอร์ไซค์ไฟฟ้า motorcycle scooter' : 'รถยนต์ car',
+          car.priceDisplayLabel ?? '',
+          moto ? 'มอเตอร์ไซค์ไฟฟ้า motorcycle scooter' : '',
+          spotlight ? 'ไฮไลต์ concept รถต้นแบบ spotlight น่าแวะดู' : '',
+          !moto && !spotlight ? 'รถยนต์ car' : '',
           car.tagline,
           car.bestFor,
         ]
@@ -224,9 +270,18 @@ export default function App() {
     });
 
     return [...list].sort((a, b) => {
+      if (sortBy === 'brand-asc') {
+        return a.brandName.localeCompare(b.brandName) || a.startingPrice - b.startingPrice;
+      }
+
+      const aPriced = isPricedVehicle(a);
+      const bPriced = isPricedVehicle(b);
+      if (!aPriced && !bPriced) return a.brandName.localeCompare(b.brandName);
+      if (!aPriced) return 1;
+      if (!bPriced) return -1;
+
       if (sortBy === 'price-asc') return a.startingPrice - b.startingPrice;
-      if (sortBy === 'price-desc') return b.startingPrice - a.startingPrice;
-      return a.brandName.localeCompare(b.brandName) || a.startingPrice - b.startingPrice;
+      return b.startingPrice - a.startingPrice;
     });
   }, [
     activePreset,
@@ -299,6 +354,7 @@ export default function App() {
           totalModels={stats.totalModels}
           totalCars={stats.totalCars}
           totalMotorcycles={stats.totalMotorcycles}
+          totalSpotlights={stats.totalSpotlights}
           totalBrands={stats.totalBrands}
           sweetSpotCount={stats.sweetSpotCount}
           lowestCarPrice={stats.lowestCarPrice}

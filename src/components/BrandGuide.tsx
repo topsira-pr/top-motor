@@ -22,8 +22,9 @@ export function BrandGuide({
   const brandStats = brands
     .map((brand) => {
       const brandCars = cars.filter((c) => c.brandId === brand.id);
+      const pricedCars = brandCars.filter((c) => !c.isConcept && c.startingPrice > 0);
       const minPrice =
-        brandCars.length > 0 ? Math.min(...brandCars.map((c) => c.startingPrice)) : 0;
+        pricedCars.length > 0 ? Math.min(...pricedCars.map((c) => c.startingPrice)) : 0;
       return {
         brand,
         count: brandCars.length,
@@ -144,7 +145,9 @@ export function BrandGuide({
                         </h3>
                       </div>
                       <span className="tabular-nums shrink-0 rounded-full bg-[#F7F5F0] px-2.5 py-0.5 text-xs font-semibold text-[#141518]">
-                        {count} รุ่น · เริ่ม {formatBahtCompact(minPrice)}
+                        {minPrice > 0
+                          ? `${count} รุ่น · เริ่ม ${formatBahtCompact(minPrice)}`
+                          : `${count} รุ่น · Concept`}
                       </span>
                     </div>
 

@@ -5,6 +5,7 @@ export type BodyType = 'City Car' | 'Hatchback' | 'Sedan' | 'SUV' | 'MPV' | 'Mot
 export interface CarVariant {
   name: string;
   officialPrice: number;
+  priceDisplayLabel?: string;
   promoPrice?: number;
   rangeKm?: number;
   rangeStandard?: string;
@@ -25,7 +26,9 @@ export interface CarModel {
   powertrain: PowertrainType;
   powertrainLabel: string;
   bodyType: BodyType;
-  vehicleCategory?: 'car' | 'motorcycle';
+  vehicleCategory?: 'car' | 'motorcycle' | 'spotlight';
+  isConcept?: boolean;
+  priceDisplayLabel?: string;
   seats: number;
   startingPrice: number;
   maxPrice: number;

@@ -8,11 +8,19 @@ import {
   Layers,
   Scale,
   Sparkles,
+  Star,
   UserCheck,
   X,
 } from 'lucide-react';
 import type { CarModel } from '../data';
-import { formatBaht, getPowertrainMeta, resolveCarImage } from '../data';
+import {
+  formatBaht,
+  getCarPriceDisplay,
+  getPowertrainMeta,
+  getVariantPriceDisplay,
+  isPricedVehicle,
+  resolveCarImage,
+} from '../data';
 
 interface CarDetailModalProps {
   car: CarModel | null;
@@ -96,6 +104,18 @@ export function CarDetailModal({
                   งบ 500K!
                 </span>
               )}
+              {car.vehicleCategory === 'spotlight' &&
+                (car.isConcept ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#5A2ED6] px-2.5 py-0.5 text-xs font-semibold text-white">
+                    <Star className="h-3 w-3" />
+                    CONCEPT
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#9A5B13] px-2.5 py-0.5 text-xs font-semibold text-white">
+                    <Star className="h-3 w-3" />
+                    เกินงบ 1M · น่าแวะดู
+                  </span>
+                ))}
             </div>
             <h2
               id="car-detail-title"
@@ -170,14 +190,24 @@ export function CarDetailModal({
 
             <div className="flex flex-col justify-between rounded-2xl border border-[#E6E2D8] bg-white p-5 md:col-span-5">
               <div>
-                <p className="text-xs font-semibold text-[#5A606B]">ราคาอย่างเป็นทางการในไทย</p>
+                <p className="text-xs font-semibold text-[#5A606B]">
+                  {isPricedVehicle(car) ? 'ราคาอย่างเป็นทางการในไทย' : 'สถานะรุ่นรถ'}
+                </p>
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="tabular-nums font-display text-3xl font-bold tracking-tight text-[#141518]">
-                    {formatBaht(car.startingPrice)}
-                  </span>
-                  {car.maxPrice > car.startingPrice && (
-                    <span className="tabular-nums text-sm font-medium text-[#5A606B]">
-                      – {formatBaht(car.maxPrice)}
+                  {isPricedVehicle(car) ? (
+                    <>
+                      <span className="tabular-nums font-display text-3xl font-bold tracking-tight text-[#141518]">
+                        {formatBaht(car.startingPrice)}
+                      </span>
+                      {car.maxPrice > car.startingPrice && (
+                        <span className="tabular-nums text-sm font-medium text-[#5A606B]">
+                          – {formatBaht(car.maxPrice)}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="font-display text-2xl font-bold tracking-tight text-[#5A2ED6]">
+                      {getCarPriceDisplay(car)}
                     </span>
                   )}
                 </div>
@@ -242,15 +272,17 @@ export function CarDetailModal({
                     <tr key={v.name} className="align-top transition-colors hover:bg-[#FAF8F4]">
                       <td className="px-4 py-3.5 font-semibold text-[#141518]">{v.name}</td>
                       <td className="tabular-nums px-4 py-3.5 text-right">
-                        <div className="font-bold text-[#141518]">{formatBaht(v.officialPrice)}</div>
-                        {v.promoPrice && v.promoPrice < v.officialPrice && (
+                        <div className="font-bold text-[#141518]">
+                          {getVariantPriceDisplay(v, car)}
+                        </div>
+                        {v.officialPrice > 0 && v.promoPrice && v.promoPrice < v.officialPrice && (
                           <div className="mt-0.5 text-xs font-semibold text-[#D9441E]">
                             โปรฯ {formatBaht(v.promoPrice)}
                           </div>
                         )}
                       </td>
                       <td className="tabular-nums px-4 py-3.5 text-right text-[#141518]">
-                        {v.powerHp} แรงม้า
+                        {v.powerHp > 0 ? `${v.powerHp} แรงม้า` : 'ยังไม่เปิดเผย'}
                       </td>
                       <td className="tabular-nums px-4 py-3.5 text-right text-[#141518]">
                         {v.rangeKm
@@ -292,7 +324,7 @@ export function CarDetailModal({
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h4 className="font-semibold text-[#141518]">{v.name}</h4>
                     <span className="tabular-nums text-sm font-bold text-[#D9441E]">
-                      {formatBaht(v.officialPrice)}
+                      {getVariantPriceDisplay(v, car)}
                     </span>
                   </div>
                   <ul className="mt-2 space-y-1.5">
