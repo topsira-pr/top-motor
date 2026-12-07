@@ -1,12 +1,15 @@
 import { carsBudget } from './cars-budget';
 import { carsMidrange } from './cars-midrange';
-import { motorcycles } from './motorcycles';
+import { motorcycles as baseMotorcycles } from './motorcycles';
+import { yadeaMotorcycles } from './motorcycles-yadea';
 import { spotlightVehicles } from './spotlight';
 import { brands } from './brands';
 import type { BrandInfo, CarModel, CarVariant, PowertrainType } from './types';
 
 export type { BrandInfo, CarModel, CarVariant, BodyType, PowertrainType } from './types';
-export { brands, motorcycles, spotlightVehicles };
+export { brands, yadeaMotorcycles, spotlightVehicles };
+
+export const motorcycles: CarModel[] = [...baseMotorcycles, ...yadeaMotorcycles];
 
 export const allCars: CarModel[] = [
   ...carsBudget,
